@@ -1,6 +1,7 @@
 // Presentasi browser: satu layar, sembilan halaman, digambar ulang dari state game.
 // Semua aturan ada di game.js; berkas ini hanya membaca status dan memanggil act().
 import * as G from './game.js';
+import { missions } from './data/missions.js';
 
 const SAVE_KEY = 'tiga-meterai-web-v1';
 const TICK_MS = 250;
@@ -38,6 +39,9 @@ const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0);
 const days = (n) => Math.floor(n || 0);
 
 let data, game, page = 'kultivasi', paused = false, openChapters = new Set(), lastSave = 0;
+let missionProgress = {}; // { missionId: {count: number, done: boolean} }
+let activeMission = null;
+let soundEnabled = false;
 
 function save() {
   try {
@@ -78,6 +82,28 @@ function doAct(action, value, rerender = true) {
   let ok = false;
   try { ok = G.act(game, action, value); }
   catch (err) { pushMessage('Tindakan gagal: ' + err.message); }
+  if (action === 'activity') {
+    // Track activity usage for missions
+    const counterKey = 'activity_' + value;
+    if (!missionProgress[counterKey]) missionProgress[counterKey] = { count: 0, done: false };
+    missionProgress[counterKey].count += 1;
+  }
+  if (action === 'job') {
+    if (!missionProgress['job']) missionProgress['job'] = { count: 0, done: false };
+    missionProgress['job'].count += 1;
+  }
+  if (action === 'advance') {
+    if (!missionProgress['advance']) missionProgress['advance'] = { count: 0, done: false };
+    missionProgress['advance'].count += 1;
+  }
+  if (action === 'start_mission') {
+    activeMission = value;
+    pushMessage(`Misi ${missions.find(m => m.id === value)?.title || 'Misi'}: dimulai`);
+  }
+  if (action === 'sound_toggle') {
+    soundEnabled = !soundEnabled;
+    pushMessage('Suara ' + (soundEnabled ? 'ON' : 'OFF'));
+  }
   if (rerender) render();
   if (ok) save();
   return ok;
@@ -360,6 +386,37 @@ function render() {
     const again = [...container.querySelectorAll('button, summary, a[href], input, [tabindex]')];
     if (again[focused]) again[focused].focus({ preventScroll: true });
   }
+  renderMissions();
+}
+
+function renderMissions() {
+  const panel = $('mission-panel');
+  if (!panel) return;
+  panel.innerHTML = '';
+  for (const m of missions) {
+    const prog = missionProgress[m.id];
+    const done = prog ? prog.done : false;
+    const count = prog ? prog.count : 0;
+    let status = 'locked';
+    let btnText = 'Terkunci';
+    let disabled = true;
+    if (m.unlocked) {
+      status = done ? 'done' : 'available';
+      btnText = done ? 'Selesai' : count > 0 ? `Proses (${count})` : 'Mulai';
+      disabled = done;
+    }
+    const card = el('article', { class: 'panel tight card ' + status },
+      el('h3', {}, m.title),
+      el('p', { class: 'note' }, m.description),
+      el('div', { style: 'margin-top:10px' },
+        el('button', { class: 'button', disabled: disabled, onclick: () => doAct('start_mission', m.id) }, btnText),
+        el('div', { class: 'reason', style: 'margin-top:6px;font-size:12px' },
+          el('span', { class: 'muted' }, `Hadiah: ${fmt(m.reward.xp)} XP, ${fmt(m.reward.wen)} Wen` + (m.reward.herbs ? `, ${fmt(m.reward.herbs)} ramuan` : ''))
+        )
+      )
+    );
+    panel.append(card);
+  }
 }
 
 // ---------------------------------------------------------------- chrome
@@ -402,6 +459,7 @@ function start() {
   $('pause-button').addEventListener('click', togglePause);
   $('export-save').addEventListener('click', exportSave);
   $('import-save').addEventListener('change', importSave);
+  $('sound-toggle').addEventListener('click', () => doAct('sound_toggle'));
   $('rename-form').addEventListener('submit', (e) => {
     if (e.submitter && e.submitter.value === 'cancel') return;
     e.preventDefault();
@@ -476,13 +534,15 @@ function step() {
   render();
 }
 
-try {
-  const response = await fetch('./data/canon.json');
-  data = await response.json();
-  start();
-} catch (err) {
-  $('page-content').replaceChildren(el('section', { class: 'panel' },
-    el('h2', {}, 'Data kanon tidak termuat'),
-    el('p', { class: 'note' }, String(err.message || err)),
-    el('p', { class: 'note' }, 'Jalankan layanan lokal dari folder web/ (bukan membuka index.html lewat file://), lalu muat ulang.')));
-}
+(async () => {
+  try {
+    const response = await fetch('./data/canon.json');
+    data = await response.json();
+    start();
+  } catch (err) {
+    $('page-content').replaceChildren(el('section', { class: 'panel' },
+      el('h2', {}, 'Data kanon tidak termuat'),
+      el('p', { class: 'note' }, String(err.message || err)),
+      el('p', { class: 'note' }, 'Jalankan layanan lokal dari folder web/ (bukan membuka index.html lewat file://), lalu muat ulang.')));
+  }
+})();
