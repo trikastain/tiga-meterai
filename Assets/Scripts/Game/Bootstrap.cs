@@ -25,7 +25,11 @@ namespace TigaMeterai.Game
                 cam.tag = "MainCamera";
             }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Application.targetFrameRate = -1;   // browser drives frames via requestAnimationFrame
+#else
             Application.targetFrameRate = 60;
+#endif
         }
     }
 }

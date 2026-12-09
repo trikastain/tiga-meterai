@@ -1,67 +1,79 @@
-# Jianghu Tiga Meterai — prototipe idle-kultivasi Unity
+# Jianghu Tiga Meterai — game idle-kultivasi
 
-Game desktop bergaya *idle cultivation* (rujukan rasa: ascendantdao.com) yang seluruh isinya
-diambil dari kanon **Jianghu Tiga Meterai** (100 bab, repo `trikastain/Three-Meterai`).
-Bahasa antarmuka: Indonesia.
+Game desktop Unity dan versi browser lokal bergaya *idle cultivation* (rujukan rasa: ascendantdao.com) yang isinya memakai kanon **Jianghu Tiga Meterai** (100 bab, repo `trikastain/Three-Meterai`). Antarmuka berbahasa Indonesia.
 
-## Menjalankan
+## Main di browser (tanpa Unity)
 
-1. Buka Unity Hub → **Add project from disk** → pilih folder ini.
-   Editor yang dipakai: **Unity 6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`).
-2. Saat pertama kali diimpor, skrip editor otomatis membuat `Assets/Scenes/Main.unity`,
-   menaruh kamera + objek game, dan memasukkannya ke Build Settings
-   (menu manual: **Tiga Meterai → Siapkan adegan utama**).
-3. Tekan **Play**. Tidak ada aset, prefab, atau scene yang perlu diimpor manual:
-   seluruh antarmuka digambar lewat IMGUI dan seluruh tekstur dibuat saat runtime.
+Perlu Node.js 20+ dan koneksi internet saat pertama memasang dependensi.
+
+```sh
+npm install
+npm run build
+npm run serve
+```
+
+Buka **http://localhost:4173**. Build mandiri tersimpan di `Builds/Web/`; bisa disajikan oleh server statis apa pun. Jangan buka `index.html` melalui `file://`, karena browser membatasi pemuatan data kanon.
+
+Penyimpanan otomatis ada di browser/perangkat lokal. Gunakan **Ekspor penyimpanan** dan **Impor penyimpanan** untuk memindahkan atau mencadangkan save. Waktu tetap berjalan selama game aktif; jeda dengan Spasi atau tombol jeda. Progres offline dibatasi delapan jam.
+
+## Menjalankan versi Unity desktop
+
+1. Buka Unity Hub → **Add project from disk** → pilih folder ini. Versi Editor: **Unity 6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`).
+2. Saat pertama kali diimpor, skrip editor otomatis membuat `Assets/Scenes/Main.unity`, menaruh kamera + objek game, dan memasukkannya ke Build Settings (menu manual: **Tiga Meterai → Siapkan adegan utama**).
+3. Tekan **Play**. Tidak ada aset, prefab, atau scene yang perlu diimpor manual: seluruh antarmuka digambar lewat IMGUI dan tekstur dibuat saat runtime.
 4. Build desktop: **Tiga Meterai → Bangun pemain desktop** → hasil di `Builds/<platform>/`.
 
-Kontrol: `Spasi` = jeda/ lanjut, `F5` = simpan. Progres tersimpan otomatis tiap 15 detik di
-`Application.persistentDataPath/tiga-meterai.save` (dengan cadangan `.bak`).
+Kontrol: `Spasi` = jeda/lanjut, `F5` = simpan. Progres Unity tersimpan otomatis tiap 15 detik di `Application.persistentDataPath/tiga-meterai.save` (dengan cadangan `.bak`).
 
-## Uji
+## Uji dan build
 
-Mesin aturan terpisah dari Unity, jadi bisa diuji tanpa Editor:
-
+```sh
+npm test                 # aturan game browser + ekspor kanon
+npm run build             # bundel web lokal
+./tools/test.sh           # mesin aturan C# (mcs + mono)
+./tools/verify_unity_compile.sh # pemeriksaan kompilasi Unity bila Editor tersedia
 ```
-./tools/test.sh          # mcs + mono, memakai markdown kanon asli sebagai argumen
+
+Build Unity WebGL memerlukan Unity Editor berlisensi dan modul **WebGL Build Support**. Bila keduanya tersedia, jalankan `./tools/build_webgl.sh` atau gunakan menu editor **Tiga Meterai → Bangun pemain WebGL (browser)**.
+
+## Ekspor arsip kanon
+
+Arsip browser berasal dari JSON yang sama dengan game; data game diekspor deterministik dari tabel `Canon.cs`.
+
+```sh
+./tools/export_web_canon.sh Assets/StreamingAssets/arsip.json web/data/canon.json
 ```
 
-Hasil terakhir: **45 lulus, 0 gagal** (kanon, gerbang, terobosan, ekspedisi, offline,
-kitab/sekte, arsip 100 bab, simpan/buka).
+Arsip Unity dibangun ulang dari markdown kanon sumber:
 
-Arsip kanon untuk halaman **Arsip** dibangun ulang dari markdown sumber:
-
-```
+```sh
 ./tools/export_arsip.sh /path/ke/Jianghu_Tiga_Meterai_Lengkap\ \(1\).md
-# → Assets/StreamingAssets/arsip.json  (100 bab, ~68 KB)
+# → Assets/StreamingAssets/arsip.json  (100 bab, ringkasan dan subbagian)
 ```
 
-Di dalam Unity: **Tiga Meterai → Impor arsip kanon (markdown)...** melakukan hal yang sama.
+Di Unity: **Tiga Meterai → Impor arsip kanon (markdown)...**. Di repo kanon sumber, jangan menyunting hasil build (`fandom/`, `preview/`, `site/`) manual; ubah markdown atau `tools/build_fandom.py` lalu bangun ulang.
 
 ## Struktur
 
 ```
-Assets/Scripts/Core/     mesin aturan, tanpa using UnityEngine
-  Canon.cs               tabel kanon: T1–T7, F1–F10, 25 kitab, 24 sekte, 15 kerajaan,
-                         12 reruntuhan, 24 tanaman berqi, 24 tanaman biasa, 24 monster
-  Progress.cs            keadaan simpanan (v1) + serialisasi JSON
-  Journey.cs             laju latihan, gerbang, terobosan, ekspedisi, offline, meterai
-  Archive.cs             parser markdown 100 bab → judul, subbagian, kutipan
-  Json.cs                parser/penulis JSON tanpa dependensi
-Assets/Scripts/Game/     lapisan Unity (IMGUI)
-  Theme.cs               palet tinta/kertas beras/batu giok + komponen gambar
-  TigaMeteraiGame.cs     siklus hidup, simpan/buka, kerangka layar
-  Pages.cs               sembilan halaman
-  Bootstrap.cs           menjalankan game dari scene apa pun
-Assets/Editor/           pembuat scene, build, impor arsip
-Assets/StreamingAssets/arsip.json
-Tests/Smoke.cs           45 asersi
-tools/                   test.sh, export_arsip.sh, ExportArsip.cs
+web/                      versi browser statis: UI, mesin game, data kanon, tes
+Assets/Scripts/Core/      mesin aturan tanpa UnityEngine
+  Canon.cs                tabel T1–T7, F1–F10, kitab, sekte, kerajaan, reruntuhan
+  Progress.cs             keadaan simpanan v1 + serialisasi JSON
+  Journey.cs              laju latihan, gerbang, ekspedisi, offline, meterai
+  Archive.cs              parser markdown 100 bab → judul, subbagian, kutipan
+  Json.cs                 parser/penulis JSON tanpa dependensi
+Assets/Scripts/Game/      lapisan Unity (IMGUI)
+Assets/Editor/            pembuat scene, build, impor arsip
+Assets/StreamingAssets/   arsip kanon 100 bab
+Tools/                    exporter data kanon untuk browser
+Tests/Smoke.cs            tes mesin aturan C#
+tools/                    skrip tes, ekspor arsip, build dan server browser
 ```
 
 ## Kesetiaan pada kanon
 
-Angka tidak "diseimbangkan rasa"; semuanya disalin dari novel dan diberi nomor bab di kode:
+Angka tidak diseimbangkan menurut selera; sumber dan bab kanon dicatat dalam kode:
 
 | Hal | Nilai | Sumber |
 |---|---|---|
@@ -72,14 +84,11 @@ Angka tidak "diseimbangkan rasa"; semuanya disalin dari novel dan diberi nomor b
 | Ekonomi | 100 wen = 1 chuan = 1 qian perak; 1.000 wen = 1 liang | bab 50.3 |
 | Sekte/kerajaan/reruntuhan | 24 / 15 / 12 | bab 17.2, 27.4, 29 |
 
-Teks kanon tidak disalin: halaman **Arsip** hanya memuat judul bab, daftar subbagian, dan
-kutipan pendek (~420 karakter per bab). Naskah penuh tetap berada di repo sumber.
+Teks kanon tidak disalin utuh: Arsip hanya memuat judul, subbagian dan kutipan pendek (~420 karakter per bab). Naskah penuh tetap di repo sumber.
 
 ## Pacing terukur
 
-`tools/playthrough.sh` memainkan aturan yang sama tanpa Unity (bot rakus: beli kitab, tempa,
-terobosan, sekte, ekspedisi, baca arsip) dan mencetak kapan tiap tahap tercapai.
-Keluaran nyata pada data kanon ini:
+`tools/playthrough.sh` memainkan aturan C# yang sama tanpa Unity (bot rakus: beli kitab, tempa, terobosan, sekte, ekspedisi, baca arsip). Hasil pada data kanon ini:
 
 ```
 hari      872  T1 Mendengar Nadi
@@ -90,15 +99,11 @@ hari   68.809  T7 Mahaguru Ambang
 hari   68.810  meterai 3/3 - Meterai Hulu
 ```
 
-Karena satu hari kanon = satu detik nyata, tembus T7 ≈ 19 jam bermain, dengan dinding
-terbesar di T6→T7 (biaya 72.000 → 504.000 XP-T). Itu wajar untuk idle game, tetapi
-angka pertama yang akan disentuh bila ingin kurva lebih cepat.
-
+Karena satu hari kanon = satu detik nyata, tembus T7 ≈19 jam bermain, dengan dinding terbesar di T6→T7 (72.000 → 504.000 XP-T). Kredit offline browser dibatasi 8 jam.
 ## Batasan prototipe (disengaja, bukan klaim)
 
 - Kredit waktu-meninggalkan game dibatasi **8 jam** (Ascendant Dao memakai 24 jam).
-- Ekspedisi yang masih berjalan saat game ditutup diselesaikan sekali saat dibuka lagi,
-  bukan diulang berkali-kali.
+- Ekspedisi yang masih berjalan saat game ditutup diselesaikan sekali saat dibuka lagi, bukan diulang berkali-kali.
 - Satu kitab dilatih pada satu waktu, satu regu ekspedisi, tiga tingkat pangkat sekte.
 - Tidak ada pertarungan taktis: "Combat" diwakili hasil ekspedisi dan gerbang demonstrasi.
-- Belum ada audio, lokalisasi lain, atau build platform tertentu.
+- Belum ada audio atau lokalisasi lain. Versi browser belum dipublikasikan ke host publik.

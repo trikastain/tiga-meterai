@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101714">
+  <meta name="description" content="Jianghu Tiga Meterai — game kultivasi idle berbasis kanon, dimainkan langsung di browser.">
+  <title>Jianghu: Tiga Meterai</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#kultivasi" aria-label="Jianghu Tiga Meterai, beranda">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><b>JIANGHU</b><small>TIGA METERAI</small></span>
+      </a>
+      <div class="sidebar-caption">PERJALANAN</div>
+      <nav id="navigation" aria-label="Menu permainan"></nav>
+      <div class="sidebar-bottom">
+        <div class="save-indicator"><i></i><span id="save-label">Tersimpan di perangkat ini</span></div>
+        <button class="quiet-button" id="export-save">Ekspor penyimpanan</button>
+        <label class="quiet-button file-button">Impor penyimpanan<input id="import-save" type="file" accept="application/json,.json"></label>
+        <div class="build-label">PROTOTIPE BROWSER · LOKAL</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><span class="eyebrow" id="date-line">742 TM · HARI PERTAMA</span><h1 id="page-title">Kultivasi</h1></div>
+        <div class="top-actions"><span class="resource-chip"><span class="resource-symbol">◈</span><b id="top-wen">40</b><small>WEN</small></span><button class="icon-button" id="pause-button" title="Jeda (Spasi)" aria-label="Jeda">⏸</button></div>
+      </header>
+      <div id="live-message" class="live-message" role="status" aria-live="polite"></div>
+      <section id="page-content" class="page-content" tabindex="-1"></section>
+      <footer class="footer-note"><span>Jianghu Tiga Meterai</span><span>Waktu permainan berjalan saat halaman terbuka · jeda dengan Spasi</span></footer>
+    </main>
+  </div>
+  <dialog id="rename-dialog" class="modal">
+    <form method="dialog" id="rename-form"><div class="eyebrow">LEMBAR IDENTITAS</div><h2>Nama perjalanan</h2><p>Nama ini tersimpan hanya di browser ini.</p><input id="name-input" maxlength="32" autocomplete="off" aria-label="Nama karakter"><div class="modal-actions"><button class="button secondary" value="cancel">Batal</button><button class="button primary" id="rename-confirm" value="save">Simpan nama</button></div></form>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

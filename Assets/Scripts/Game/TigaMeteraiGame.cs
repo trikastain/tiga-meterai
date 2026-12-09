@@ -3,6 +3,10 @@
 using System;
 using System.IO;
 using UnityEngine;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Collections;
+using UnityEngine.Networking;
+#endif
 
 namespace TigaMeterai.Game
 {
@@ -45,7 +49,8 @@ namespace TigaMeterai.Game
             Progress progress = null;
             try
             {
-                if (File.Exists(savePath)) progress = Progress.FromJson(File.ReadAllText(savePath));
+                string saved = SaveStore.Read(savePath);
+                if (saved != null) progress = Progress.FromJson(saved);
             }
             catch (Exception e)
             {
@@ -53,7 +58,11 @@ namespace TigaMeterai.Game
             }
             journey = new Journey(progress ?? new Progress());
             if (progress != null) journey.Activity = (Activity)progress.Activity;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            archive = new Archive();            // filled by Start(): StreamingAssets is a URL on WebGL
+#else
             archive = LoadArchive();
+#endif
 
             // credit the time the game was closed (capped at eight hours inside Journey)
             if (progress != null && progress.SavedUnix > 0)
@@ -70,6 +79,26 @@ namespace TigaMeterai.Game
             if (journey.State.Owned.Count == 0)
                 journey.Say("Peti kitab kosong. Beli kitab pertama di halaman Kitab, lalu mulai meditasi.");
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // On WebGL, Application.streamingAssetsPath is an http(s) URL; System.IO cannot read it.
+        IEnumerator Start()
+        {
+            using (var req = UnityWebRequest.Get(archivePath))
+            {
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success)
+                {
+                    try { archive = Archive.FromJson(req.downloadHandler.text); }
+                    catch (Exception e) { loadError = "Arsip tidak terbaca: " + e.Message; }
+                }
+                else
+                {
+                    loadError = "Arsip gagal dimuat (" + req.error + ") dari " + archivePath;
+                }
+            }
+        }
+#endif
 
         void Update()
         {
@@ -96,6 +125,8 @@ namespace TigaMeterai.Game
 
         void OnApplicationQuit() { Save(); }
         void OnApplicationPause(bool pause) { if (pause) Save(); }
+        // Browsers never call OnApplicationQuit; a hidden tab does report lost focus.
+        void OnApplicationFocus(bool focus) { if (!focus) Save(); }
 
         public void Save()
         {
@@ -103,8 +134,7 @@ namespace TigaMeterai.Game
             {
                 journey.State.SavedUnix = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
                 journey.State.Activity = (int)journey.Activity;
-                if (File.Exists(savePath)) File.Copy(savePath, savePath + ".bak", true);
-                File.WriteAllText(savePath, journey.State.ToJson());
+                SaveStore.Write(savePath, journey.State.ToJson());
             }
             catch (Exception e)
             {

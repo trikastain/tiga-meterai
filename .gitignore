@@ -35,3 +35,7 @@
 # Test / simulation binaries
 /tools/bin/
 *.exe.mdb
+
+# Browser build
+node_modules/
+Builds/Web/

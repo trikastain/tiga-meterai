@@ -1,0 +1,13 @@
+{
+  "name": "jianghu-tiga-meterai-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/*.test.mjs",
+    "build": "node tools/build-web.mjs",
+    "serve": "node tools/serve-web.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3"
+  }
+}
