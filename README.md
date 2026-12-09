@@ -75,6 +75,25 @@ Angka tidak "diseimbangkan rasa"; semuanya disalin dari novel dan diberi nomor b
 Teks kanon tidak disalin: halaman **Arsip** hanya memuat judul bab, daftar subbagian, dan
 kutipan pendek (~420 karakter per bab). Naskah penuh tetap berada di repo sumber.
 
+## Pacing terukur
+
+`tools/playthrough.sh` memainkan aturan yang sama tanpa Unity (bot rakus: beli kitab, tempa,
+terobosan, sekte, ekspedisi, baca arsip) dan mencetak kapan tiap tahap tercapai.
+Keluaran nyata pada data kanon ini:
+
+```
+hari      872  T1 Mendengar Nadi
+hari    1.274  T3 Membuka Meridian
+hari    1.302  meterai 1/3 - Meterai Padang
+hari    2.090  T5 Menyatukan Niat
+hari   68.809  T7 Mahaguru Ambang
+hari   68.810  meterai 3/3 - Meterai Hulu
+```
+
+Karena satu hari kanon = satu detik nyata, tembus T7 ≈ 19 jam bermain, dengan dinding
+terbesar di T6→T7 (biaya 72.000 → 504.000 XP-T). Itu wajar untuk idle game, tetapi
+angka pertama yang akan disentuh bila ingin kurva lebih cepat.
+
 ## Batasan prototipe (disengaja, bukan klaim)
 
 - Kredit waktu-meninggalkan game dibatasi **8 jam** (Ascendant Dao memakai 24 jam).

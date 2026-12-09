@@ -32,6 +32,6 @@
 *~
 *.swp
 
-# Test binaries
+# Test / simulation binaries
 /tools/bin/
 *.exe.mdb
