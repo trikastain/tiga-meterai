@@ -25,6 +25,15 @@ namespace TigaMeterai
         public Activity Activity = Activity.Diam;
         public readonly List<string> Log = new List<string>();
         public string LastMessage = "";
+        double carryT, carryF, carryS, carryWen;
+
+        static long Earn(double amount, ref double carry)
+        {
+            double total = amount + carry;
+            long whole = (long)total;
+            carry = total - whole;
+            return whole;
+        }
 
         // UI reads these to draw the "per hari" preview.
         public double RateT { get { return 55.0 * MultT(); } }
@@ -103,13 +112,13 @@ namespace TigaMeterai
             switch (Activity)
             {
                 case Activity.Meditasi:
-                    State.Xp += (long)(55.0 * MultT() * days);
+                    State.Xp += Earn(55.0 * MultT() * days, ref carryT);
                     State.Foundation += 0.60 * days;
                     State.Injury -= 0.15 * days;
                     break;
 
                 case Activity.Tempa:
-                    State.XpF += (long)(25.0 * MultF() * days);
+                    State.XpF += Earn(25.0 * MultF() * days, ref carryF);
                     State.Foundation += 2.50 * days;
                     State.Injury += 0.35 * days;
                     break;
@@ -117,17 +126,17 @@ namespace TigaMeterai
                 case Activity.Kitab:
                     if (State.Book >= 0)
                     {
-                        State.XpS += (long)(40.0 * MultS() * days);
-                        State.Xp += (long)(6.0 * MultT() * days);
+                        State.XpS += Earn(40.0 * MultS() * days, ref carryS);
+                        State.Xp += Earn(6.0 * MultT() * days, ref carryT);
                     }
                     State.Foundation += 0.20 * days;
                     State.Injury -= 0.10 * days;
                     break;
 
                 case Activity.Berburu:
-                    State.Wen += (long)(9.0 * MultWen() * days);
-                    State.XpF += (long)(12.0 * MultF() * days);
-                    if (State.Book >= 0) State.XpS += (long)(15.0 * MultS() * days);
+                    State.Wen += Earn(9.0 * MultWen() * days, ref carryWen);
+                    State.XpF += Earn(12.0 * MultF() * days, ref carryF);
+                    if (State.Book >= 0) State.XpS += Earn(15.0 * MultS() * days, ref carryS);
                     State.Injury += 1.20 * days;
                     State.HuntClock += days;
                     while (State.HuntClock >= 25)

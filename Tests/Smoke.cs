@@ -134,6 +134,13 @@ static class Smoke
         Check(credited == Journey.OfflineCapSeconds && idle.State.Days >= 28000 && idle.State.Xp > 100000,
               "idle dibatasi delapan jam dan tetap menabung XP");
 
+        var awayJob = new Journey(new Progress { Rank = 3, Body = 2 });
+        awayJob.TakeJob(0);
+        awayJob.Activity = Activity.Meditasi;
+        awayJob.Offline(3600);
+        Check(awayJob.State.Jobs == 1 && awayJob.State.ActiveJob == -1 && awayJob.JobDaysLeft == 0,
+              "ekspedisi yang sedang berjalan diselesaikan saat game dibuka lagi");
+
         // ---- 12. the three seals ---------------------------------------------------------
         var fin = new Journey(new Progress());
         fin.State.Rank = 7; fin.State.Body = 7; fin.State.Jobs = 9; fin.State.Insight = 2;
@@ -160,6 +167,15 @@ static class Smoke
         long xpBefore = resumed.State.XpS;
         resumed.Offline(3600);
         Check(resumed.State.XpS > xpBefore, "meninggalkan game tetap menabung XP-S sesuai latihan terakhir");
+
+        var frames = new Journey(new Progress());
+        frames.Activity = Activity.Berburu;
+        for (int i = 0; i < 120; i++) frames.Tick(1.0 / 60);
+        Check(frames.State.Wen >= 57 && frames.State.XpF >= 23,
+              "berburu pada 60 FPS menambah wen dan XP-F, bukan membulatkan tiap frame ke nol");
+        frames.Activity = Activity.Meditasi;
+        for (int i = 0; i < 120; i++) frames.Tick(1.0 / 60);
+        Check(frames.State.Xp >= 45, "meditasi pada 60 FPS menambah XP-T");
 
         Console.WriteLine();
         Console.WriteLine(string.Format("{0} lulus, {1} gagal", passed, failed));

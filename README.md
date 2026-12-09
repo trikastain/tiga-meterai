@@ -78,7 +78,8 @@ kutipan pendek (~420 karakter per bab). Naskah penuh tetap berada di repo sumber
 ## Batasan prototipe (disengaja, bukan klaim)
 
 - Kredit waktu-meninggalkan game dibatasi **8 jam** (Ascendant Dao memakai 24 jam).
-- Ekspedisi tidak berjalan saat game ditutup; hanya XP latihan yang dikreditkan.
+- Ekspedisi yang masih berjalan saat game ditutup diselesaikan sekali saat dibuka lagi,
+  bukan diulang berkali-kali.
 - Satu kitab dilatih pada satu waktu, satu regu ekspedisi, tiga tingkat pangkat sekte.
 - Tidak ada pertarungan taktis: "Combat" diwakili hasil ekspedisi dan gerbang demonstrasi.
 - Belum ada audio, lokalisasi lain, atau build platform tertentu.
